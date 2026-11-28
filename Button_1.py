@@ -25,9 +25,9 @@ dB.settings(200,550,50,150) #maxspeed, stspeed, accel, turn rate
 hub.light.on(Color.RED * 5000)
 hub.display.orientation(Side.BOTTOM)
 
-def launch_start(distence):
-    dB.straight(-distence)
-    dB.reset()
+def launch_start(distance,heading=0):
+    dB.straight(distance)
+    dB.reset(0)
     return
 
 async def main_calibrate_f():
@@ -189,11 +189,17 @@ def mission_1():
 
 
 
+async def turn_and_arm(turn,angle):
+        await multitask(front_arm.run_target(500,angle),
+             dB.turn(turn),
+        )
+        
+    
 
 
 def run3():#mission15 Eli here
 #first black solid line in red cornor
-    launch_start(0)
+    launch_start(10)
     dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
     dB.use_gyro(True)
     front_arm.run_target(500,401)#speed ,angle #set arm position
@@ -203,25 +209,28 @@ def run3():#mission15 Eli here
     dB.straight(-700)#move forword
     dB.turn(73)#turn to red square
     
-    dB.settings(200,550,50,150)
+    dB.settings(350,550,50,150)
     dB.straight(-370)#PushRedsquare
-    dB.straight(-30)#agen just in case
+    dB.straight(-40)
     dB.settings(500,550,250,350)
     dB.reset()
     dB.straight(90)#away from red square
-    dB.turn(-100)
+    dB.turn(-110)
     #turn
     ##dB.straight(-60)
     #not hit green thing
     ##dB.turn(-147)#turn
-    dB.straight(250)
+
+
+    dB.straight(300)
+    dB.settings(200,550,250,150)
     front_arm.run_target(500,100)
-    dB.settings(200,550,50,150)
-    dB.turn(-125)
-    front_arm.run_target(20,160)
-    wait(10)
-    front_arm.run_target(20,120)
-    wait(3)
+    dB.turn(-127)
+    #turn_and_arm(-127,100)
+    front_arm.run_target(150,160)
+    wait(700)
+    front_arm.run_target(200,120)
+    #wait(3)
     
     dB.settings(500,550,250,350)
     
@@ -230,18 +239,30 @@ def run3():#mission15 Eli here
     front_arm.run_target(100,100)
     dB.straight(15)
     front_arm.run_target(100,42)
-    wait(1)
+    #wait(1)
     
-    dB.straight(-25)
-    dB.turn(30)
+    #dB.straight(-25)
+    dB.turn(20)
     front_arm.run_target(500,401)
-    dB.straight(130)#180
-    #dB.turn(-30)
-    #dB.straight(430)
+    dB.straight(220)#180
+    dB.turn(-30)
+    dB.straight(375)
+    dB.turn(20)
+    dB.settings(100,250,50,150)
+    dB.straight(140)
+    print(hub.imu.heading())
+    dB.straight(-40)
+    dB.turn(-90)
+    dB.settings(500,550,250,350)
+    dB.straight(-300)
+    dB.turn(-45)
+    dB.turn(45)
+    dB.straight(-530)
+    #dB.straight(-800)
     return
     front_arm.run_target(500,401,wait=False)
     
-    dB.settings(100,250,50,150)
+    
     return
     dB.turn(-10)
     dB.straight(250)
