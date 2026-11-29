@@ -26,7 +26,9 @@ hub.light.on(Color.RED * 5000)
 hub.display.orientation(Side.BOTTOM)
 
 def launch_start(distance,heading=0):
+    dB.use_gyro(False)
     dB.straight(distance)
+    dB.use_gyro(True)
     dB.reset(0)
     return
 
@@ -204,37 +206,64 @@ async def turn_and_arm(turn,angle):
 
 def run3():#mission15 Eli here
 #first black solid line in red cornor
-    launch_start(10)
     dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
+    hub.imu.reset_heading(0)
     dB.use_gyro(True)
-    dB.straight(-30)
+    launch_start(10)
+    dB.settings(200,550,50,150) #maxspeed, stspeed, accel, turn rate  
+    dB.straight(-30) # taco was -30
     front_arm.run_target(500,401)#speed ,angle #set arm position
     
-    dB.arc(-550,-90)
-    dB.straight(-60)
-    dB.turn(-105)
-    back_arm.run_target(speed=200,target_angle=-44)
-    dB.straight(-75)
-    back_arm.run_target(speed=500,target_angle=-70)
-    dB.turn(15)
-    dB.straight(70)
-    back_arm.run_target(speed=200,target_angle=-55)
-    back_arm.stop()
-    dB.straight(100)
-    back_arm.run_target(speed=500,target_angle=0)
-    back_arm.run_target(speed=500,target_angle=-120)
+    #dB.arc(-550,-90) #taco
+    dB.arc(-550,-90) #hexnut
     dB.straight(-20)
+    dB.turn(-105)
     
-    dB.turn(105)
-    dB.straight(-250)
-    return
-    dB.turn(35)#turn, was 35 now 45 for vine
-    dB.straight(-700)#move forward, was -700, change for vine
-    return
-    dB.turn(73)#turn to red square
-    return
+    back_arm.run_target(speed=200,target_angle=-44)
+    #dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
+    
+    dB.straight(-170)
+    back_arm.run_until_stalled(-500,duty_limit=100,then=Stop.BRAKE)
+    back_arm.run_until_stalled(500,duty_limit=100,then=Stop.BRAKE)
+    back_arm.run_until_stalled(-500,duty_limit=100,then=Stop.BRAKE)
+    back_arm.run_until_stalled(500,duty_limit=100,then=Stop.BRAKE)
+    back_arm.run_until_stalled(-200,duty_limit=100,then=Stop.BRAKE)
+    
+    back_arm.run_target(speed=200,target_angle=-50)
+    #dB.turn(-15)
+    #dB.turn(15)
+    #wait(1000)  # Lift vine and pause
+    #dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
+    dB.straight(60)
+    back_arm.run_target(speed=200,target_angle=-44)
+    dB.straight(160)
+    back_arm.run_target(speed=400,target_angle=-145)
+    dB.turn(120)
+    dB.use_gyro(False)
+    dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
+    dB.straight(-220)
+    dB.use_gyro(True)
+    dB.reset(angle=90) # realigned with bio station
+    #return
+    #dB.arc(-100,45)
+    #return
+    #back_arm.run_target(speed=200,target_angle=-55)
+    #back_arm.stop()
+    #dB.straight(100)
+    #back_arm.run_target(speed=500,target_angle=0)
+    #back_arm.run_target(speed=500,target_angle=-120)
+    #dB.straight(-20)
+    
+    #dB.turn(105)
+    #dB.straight(-250)
+    #return
+    #dB.turn(35)#turn, was 35 now 45 for vine
+    #dB.straight(-700)#move forward, was -700, change for vine
+    #return
+    #dB.turn(73)#turn to red square
+    #return
     dB.settings(350,550,50,150)
-    dB.straight(-370)#PushRedsquare
+    #dB.straight(-370)#PushRedsquare
     dB.straight(-40)
     dB.settings(500,550,250,350)
     dB.reset()
@@ -249,7 +278,7 @@ def run3():#mission15 Eli here
     dB.straight(300)
     dB.settings(200,550,250,150)
     front_arm.run_target(500,100)
-    dB.turn(-127)
+    dB.turn(-130)
     #turn_and_arm(-127,100)
     front_arm.run_target(150,160)
     wait(700)
@@ -259,7 +288,7 @@ def run3():#mission15 Eli here
     dB.settings(500,550,250,350)
     
 
-    dB.turn(3)
+    dB.turn(5)
     front_arm.run_target(100,100)
     dB.straight(15)
     front_arm.run_target(100,42)
@@ -273,7 +302,7 @@ def run3():#mission15 Eli here
     dB.straight(375)
     dB.turn(20)
     dB.settings(100,250,50,150)
-    dB.straight(140)
+    dB.straight(160)
     print(hub.imu.heading())
     dB.straight(-55) # was -40, missed
     dB.turn(-90)
@@ -471,7 +500,8 @@ while True:
 #runs the functions based on the number ran from 
   if active == 1:
       hub.light.on(Color.GREEN * 5000)
-      mission_3()
+      dB.arc(100,45)
+      #mission_3()
       dB.stop()
   
   elif active == 2:

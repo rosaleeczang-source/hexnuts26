@@ -53,7 +53,7 @@ dB.use_gyro(True)
 #mission 5 reaching root
 # adjustment
 x = 160
-y = 775
+y = 765
 import math
 math.sqrt
 r1 = 100
