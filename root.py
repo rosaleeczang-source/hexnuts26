@@ -45,15 +45,12 @@ def calibrate_arm_front_up():
     return
 
 #calibrates the gyro
-dB.use_gyro(False)
-dB.straight(20)
-hub.imu.reset_heading(180)
-dB.use_gyro(True)
+launch_start(10)
 
 #mission 5 reaching root
 # adjustment
-x = 160
-y = 765
+x = 150
+y = 795 # was 775
 import math
 math.sqrt
 r1 = 100
@@ -69,12 +66,13 @@ dB.straight(-r1)# first straight
 dB.turn(45)# turn to get into the root 
 dB.straight(-r2)#drive in
 dB.turn(-45)#turn back
-
 dB.straight(-r3)#final drive to root
 
 dB.turn(-20)#turn away from root
 back_arm.run_target(500,16+a)#arm down
 back_arm.run_target(500,12+a)#arm up a little
-dB.turn(20)# turn into root
+dB.turn(25)# turn into root
 #dB.straight(25)
 back_arm.run_target(600,-87+a)
+dB.settings(straight_speed=800)
+dB.straight(750)#go home5
