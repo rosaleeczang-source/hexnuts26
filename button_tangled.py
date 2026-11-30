@@ -357,35 +357,66 @@ def run3():#mission15 Eli here
     return   
 
 
-#run4
-def run4():
+def mission_13():
     #mission 13 Harvey
     #Taco
     #Left side of the bumper lined up with the second to last big black line farthest away from the edge of board.
-
-    #back_arm.reset_angle(0)
-    dB.use_gyro(True)
+    launch_start(10)
+    back_arm.run_target(100,-165,wait=False)
     back_arm.run_target(50,-185)
-    dB.straight(-609)# drive out of the home base
-    dB.turn(45)#Turn to right to face the mission
+    dB.straight(-655)# drive out of the home base
+    dB.turn(40)#Turn to right to face the mission
     dB.straight(-146)#drive to the mission
-    back_arm.run_angle(rotation_angle=130,speed=1000)#drop the arm to hit the mission
-    dB.straight(90)#drive away from the mission
+    back_arm.run_target(300,-40)#drop the arm to hit the mission
+    dB.straight(104.3)#drive away from the mission
 
 
     ###Calvins code###(M12(cane ONLY))
-    dB.turn(45)
+    dB.turn(40)
     back_arm.run_until_stalled(700)
-    dB.straight(-101.6)
+    dB.straight(-90)
     back_arm.run_angle(rotation_angle=-20,speed=80)
-    dB.turn(20)
-    dB.turn(-30)
+    dB.turn(35)
+    dB.turn(-45)
     dB.settings(straight_acceleration=700,straight_speed=800)
     dB.straight(165)
     dB.turn(80)
     back_arm.run_target(500,30,wait=False)
-    dB.straight(-775)
-    dB.use_gyro(False)
+    dB.straight(-620)
+    return
+
+
+
+def mission_5():
+    #mission 5 reaching root
+    # adjustment
+    launch_start(20)
+    x = 160
+    y = 765
+    import math
+    math.sqrt
+    r1 = 100
+    r2 = math.sqrt(2*(x*x))
+    r3 = y - r1 - x
+
+    print (r1,r2,r3)
+    # angle adjustment
+    a = -35
+    calibrate_arm_back_down()#calibrate
+    back_arm.run_target(500,-87+a)#move arm up
+    dB.straight(-r1)# first straight
+    dB.turn(45)# turn to get into the root 
+    dB.straight(-r2)#drive in
+    dB.turn(-45)#turn back
+
+    dB.straight(-r3)#final drive to root
+
+    dB.turn(-20)#turn away from root
+    back_arm.run_target(500,16+a)#arm down
+    back_arm.run_target(500,12+a)#arm up a little
+    dB.turn(20)# turn into root
+    #dB.straight(25)
+    back_arm.run_target(600,-87+a)
     return
 
 def run6():
@@ -525,7 +556,7 @@ while True:
   elif active == 5:
       # Harvey and Calvin
       hub.light.on(Color.GREEN * 5000)
-      run4()
+      mission_13()
       dB.stop()
   
   elif active == 6:
