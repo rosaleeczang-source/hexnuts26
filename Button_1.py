@@ -241,10 +241,9 @@ def mission_1():
     #front_arm.run_angle(speed=1000,rotation_angle=-40) #lower arm
     
     dB.settings(straight_speed=900)
-    ##dB.straight(11*25.4)
-    dB.straight(603.25)
+    dB.straight(800)
     dB.settings(straight_speed=900)
-    dB.straight(-24*25.4)
+    dB.straight(-30*25.4)
     dB.settings(straight_speed=500)
     return
 
