@@ -26,19 +26,18 @@ hub.light.on(Color.RED * 5000)
 hub.display.orientation(Side.BOTTOM)
 
 #### Motion helpers ####
-def check_abort():
-    class Abort(Exception):
-        pass
-    
-    ABORT_BUTTON = Button.CENTER
+class Abort(Exception):
+    pass
 
-    def check_abort():
-        if ABORT_BUTTON in hub.buttons.pressed():
-            raise Abort()
-    
-    def wait_for_release():
-        while hub.buttons.pressed():
-            wait(10)
+ABORT_BUTTON = Button.CENTER
+
+def check_abort():
+    if ABORT_BUTTON in hub.buttons.pressed():
+        raise Abort()
+
+def wait_for_release():
+    while hub.buttons.pressed():
+        wait(10)
 
 def wait_until_done(*things):
     """Wait until every moter / drive base base given has finised its move."""
@@ -50,7 +49,7 @@ def sleep(ms):
     """use this insted of whait() inside missions."""
     timer = StopWatch()
     while timer.time() < ms:
-        check_abort
+        check_abort()
         wait(10)
 
 def straight(mm):
@@ -65,18 +64,18 @@ def arc(radius, angle):
     dB.arc(radius, angle, wait=False)
     wait_until_done(dB)
 
-def arm(mtoter, speed, angle):
+def arm(motor, speed, angle):
     motor.run_target(speed, angle, wait=False)
     wait_until_done(motor)
 
 def straight_with_arm(mm, motor, speed, angle):
     """drive and move moter at same time"""
-    moter.run_target(speed, angle, wait=False)
+    motor.run_target(speed, angle, wait=False)
     dB.straight(mm, wait=False)
     wait_until_done(dB, motor)
 
 def turn_with_arm(deg, motor, speed, angle):
-    moter.run_target(speed, angle, wait=False)
+    motor.run_target(speed, angle, wait=False)
     dB.turn(deg, wait=False)
 
 def launch_start(distance,heading=0):
@@ -159,6 +158,7 @@ def mission_2():
     dB.settings(straight_speed=400)# sets to super speed
     dB.settings(turn_rate=500)
     dB.straight(-140)# back to home + pull off seeds was -430, -375,-360
+    front_arm.run_target(800, 307, wait=False) # get front arm ready for next mission while returning
     dB.turn(-180) # get funal in home
     dB.straight(100)
     #dB.straight(-15)
@@ -196,6 +196,7 @@ def mission_11():
     return
 
 def run7():
+    # front arm is set to 340 at the end of mission_13
     #line up bumper 2 thike line but 1 line towords forest elder
     dB.settings(straight_speed=900,straight_acceleration=900,turn_acceleration=100,turn_rate=100)
     dB.straight(-1700)
@@ -243,6 +244,7 @@ def mission_1():
     dB.settings(straight_speed=900)
     dB.straight(800)
     dB.settings(straight_speed=900)
+    back_arm.run_target(800, -160, wait=False) # get back arm ready for next mission while returning
     dB.straight(-30*25.4)
     dB.settings(straight_speed=500)
     return
@@ -264,10 +266,7 @@ def run3():#mission15 Eli here
     dB.use_gyro(True)
     launch_start(10)
     dB.settings(200,550,50,150) #maxspeed, stspeed, accel, turn rate  
-    dB.straight(-30) # taco was -30
-    front_arm.run_target(500,401)#speed ,angle #set arm position
-    
-    #dB.arc(-550,-90) #taco
+    launch_start(-20,0)
     dB.arc(-550,-90) #hexnut
     dB.straight(-20)
     dB.turn(-105)
@@ -279,8 +278,8 @@ def run3():#mission15 Eli here
     back_arm.run_until_stalled(-500,duty_limit=100,then=Stop.BRAKE)
     back_arm.run_until_stalled(500,duty_limit=100,then=Stop.BRAKE)
     back_arm.run_until_stalled(-500,duty_limit=100,then=Stop.BRAKE)
-    back_arm.run_until_stalled(500,duty_limit=100,then=Stop.BRAKE)
-    back_arm.run_until_stalled(-200,duty_limit=100,then=Stop.BRAKE)
+    #back_arm.run_until_stalled(500,duty_limit=100,then=Stop.BRAKE)
+    #back_arm.run_until_stalled(-200,duty_limit=100,then=Stop.BRAKE)
     
     back_arm.run_target(speed=200,target_angle=-50)
     #dB.turn(-15)
@@ -334,7 +333,7 @@ def run3():#mission15 Eli here
     dB.turn(-130)
     #turn_and_arm(-127,100)
     front_arm.run_target(150,160)
-    wait(700)
+    wait(1500) # let the arm settle before lowering
     front_arm.run_target(200,120)
     #wait(3)
     
@@ -363,6 +362,8 @@ def run3():#mission15 Eli here
     dB.straight(-300)
     dB.turn(-45)
     dB.turn(45)
+    front_arm.run_target(800, 330, wait=False) # get arms ready for next mission while driving home
+    back_arm.run_target(800, -173, wait=False)
     dB.straight(-530)
     #dB.straight(-800)
     return
@@ -410,31 +411,121 @@ def run3():#mission15 Eli here
     return   
 
 
+def run3_no_vine():
+    # RERUN version of run3: skips the vine (Tangled). Use it if run3 misses.
+    # Restored from Button_1.py at commit a2b15c5 (2026-11-28), before the
+    # vine code from button_tangled.py was combined in.
+#first black solid line in red cornor
+    launch_start(10)
+    dB.settings(500,550,250,350) #maxspeed, stspeed, accel, turn rate #200,550,50,150 
+    dB.use_gyro(True)
+    front_arm.run_target(500,401)#speed ,angle #set arm position
+    
+    
+    dB.turn(35)#turn
+    dB.straight(-700)#move forword
+    dB.turn(73)#turn to red square
+    
+    dB.settings(350,550,50,150)
+    dB.straight(-370)#PushRedsquare
+    dB.straight(-40)
+    dB.settings(500,550,250,350)
+    dB.reset()
+    dB.straight(90)#away from red square
+    dB.turn(-110)
+    #turn
+    ##dB.straight(-60)
+    #not hit green thing
+    ##dB.turn(-147)#turn
+
+
+    dB.straight(300)
+    dB.settings(200,550,250,150)
+    front_arm.run_target(500,100)
+    dB.turn(-130)
+    #turn_and_arm(-127,100)
+    front_arm.run_target(150,160)
+    wait(1500) # let the arm settle before lowering
+    front_arm.run_target(200,120)
+    #wait(3)
+    
+    dB.settings(500,550,250,350)
+    
+
+    dB.turn(6)
+    front_arm.run_target(100,100)
+    dB.straight(15)
+    front_arm.run_target(100,42)
+    #wait(1)
+    
+    #dB.straight(-25)
+    dB.turn(20)
+    front_arm.run_target(500,401)
+    dB.straight(220)#180
+    dB.turn(-30)
+    dB.straight(375)
+    dB.turn(20)
+    dB.settings(100,250,50,150)
+    dB.straight(140)
+    print(hub.imu.heading())
+    dB.straight(-40)
+    dB.turn(-90)
+    dB.settings(500,550,250,350)
+    dB.straight(-300)
+    dB.turn(-45)
+    dB.turn(45)
+    front_arm.run_target(800, 330, wait=False) # get arms ready for next mission while driving home
+    back_arm.run_target(800, -173, wait=False)
+    dB.straight(-530)
+    #dB.straight(-800)
+    return
+
+
 def mission_13():
     #mission 13 Harvey
     #Taco
     #Left side of the bumper lined up with the second to last big black line farthest away from the edge of board.
     launch_start(10)
-    back_arm.run_target(100,-165,wait=False)
+    back_arm.run_target(100,-160,wait=False)
     back_arm.run_target(50,-185)
-    dB.straight(-655)# drive out of the home base
-    dB.turn(40)#Turn to right to face the mission
-    dB.straight(-146)#drive to the mission
+    dB.straight(-630)# drive out of the home base
+    dB.turn(45)#Turn to right to face the mission
+    dB.straight(-186)#drive to the mission
     back_arm.run_target(300,-40)#drop the arm to hit the mission
-    dB.straight(104.3)#drive away from the mission
-
-
+    dB.straight(144.3)#drive away from the mission
+    back_arm.run_target(300,-1)#drop the arm to hit the mission
+    
     ###Calvins code###(M12(cane ONLY))
-    dB.turn(40)
-    back_arm.run_until_stalled(700)
-    dB.straight(-90)
-    back_arm.run_angle(rotation_angle=-20,speed=80)
     dB.turn(35)
-    dB.turn(-45)
+    #back_arm.run_until_stalled(700)
+    dB.straight(-110)
+    back_arm.run_angle(rotation_angle=-20,speed=600)
+#    dB.turn(35)
+#    dB.turn(-45)
+    dB.straight(170)
+    back_arm.run_target(200,-17)
+    dB.turn(-75)
+    dB.use_gyro(False)
+    dB.straight(-25)
+    back_arm.run_angle(speed=600,rotation_angle=-55)#flip the fungus
     dB.settings(straight_acceleration=700,straight_speed=800)
+    dB.turn(-20)
+    dB.straight(590)
+    back_arm.run_target(500,-165)
+    return
+
     dB.straight(165)
     dB.turn(80)
     back_arm.run_target(500,30,wait=False)
+    front_arm.run_target(800, 340, wait=False) # get front arm ready for run7 while driving home
+    dB.straight(-620)
+    return
+    
+    
+    dB.turn(80)
+    back_arm.run_target(-160,30,wait=False)
+    front_arm.run_target(800, 340, wait=False) # get front arm ready for run7 while driving home
+    back_arm.run_target(-160,30,wait=False)
     dB.straight(-620)
     return
 
@@ -455,8 +546,8 @@ def mission_5():
     print (r1,r2,r3)
     # angle adjustment
     a = -35
-    calibrate_arm_back_down()#calibrate
-    back_arm.run_target(500,-87+a)#move arm up
+    back_arm.run_target(500,-80+a)#move arm up
+    dB.settings(straight_speed=800)
     dB.straight(-r1)# first straight
     dB.turn(45)# turn to get into the root 
     dB.straight(-r2)#drive in
@@ -475,6 +566,7 @@ def mission_5():
     return
 
 def run6():
+    front_arm.run_target(800, 340, wait=False) # move front arm to 340 while driving
     hub.imu.reset_heading(0)
     calibrate_arm_back_up() # calibrate arm
     back_arm.run_angle(rotation_angle=-19,speed=200) #position arm
@@ -488,189 +580,273 @@ def run6():
     return
 
 ###Button Functions###
-def pause(message=''):
-    # Wait for any button to be pressed, and save the result.
-    hub.system.set_stop_button(None)
-    hub.system.set_stop_button(Button.BLUETOOTH)
-    hub.speaker.beep()
-    print(message)
-    pressed = []
-    while not any(pressed):
-        pressed = hub.buttons.pressed()
-        wait(10)
+# How the buttons work:
+#   In the menu (and during calibration): BLUETOOTH = system reset. The program
+#     ends completely; press CENTER to start it again (it recalibrates).
+#   During a mission: CENTER = stop the mission. The robot stops and goes back
+#     to the menu. The program keeps running, so arm calibration is kept.
+RESET_BUTTON = Button.BLUETOOTH
+MISSION_STOP_BUTTON = Button.CENTER
 
-    hub.system.set_stop_button(Button.CENTER)
-    hub.speaker.beep()
-    wait(500)
-
-def select_number(active, options):
-    """
-    Interactive number selector using the Spike Prime hub buttons.
-    - Left / Right buttons scroll through 'options'.
-    - Center button confirms selection.
-    - Selected number is shown on the hub display.
-    - Returns the newly selected number.
-    """
-
-    # Disable the default stop behavior for the center button
-    #hub.system.set_stop_button(None)
-    hub.system.set_stop_button(Button.BLUETOOTH)
-    
-    index = options.index(active) if active in options else 0
-    total = len(options)
-
-    def show():
-        hub.display.number(options[index])
-        #displays the number of the code that it is running 
-
-    show()
-    hub.speaker.beep()
-
-    while True:
-        pressed = hub.buttons.pressed()
-        
-        if Button.LEFT in pressed:# makes the left button make the number the code is running lower
-            index = (index - 1) % total
-            hub.display.orientation(Side.BOTTOM)
-            if index == 5:
-                hub.light.on(Color.BLUE * 5000)
-                hub.display.orientation(Side.TOP)
-            if index == 4:
-                hub.light.on(Color.RED * 5000)
-                hub.display.orientation(Side.BOTTOM)
-            if index == 6:
-                hub.light.on(Color.ORANGE * 5000)
-            show()
-            hub.speaker.beep()
-            wait(300)  # debounce
-
-        elif Button.RIGHT in pressed: #makes the right button increase the number the code is running
-            index = (index + 1) % total
-            hub.light.on(Color.RED * 5000)
-            hub.display.orientation(Side.BOTTOM)
-            if index == 5:
-                hub.light.on(Color.BLUE * 5000)
-                hub.display.orientation(Side.TOP)
-            if index == 6:
-                hub.light.on(Color.ORANGE * 5000)
-            show()
-            hub.speaker.beep()
-            wait(300)  # debounce
-
-        elif Button.CENTER in pressed: #runs the code number, each code number is a different code function
-            # confirm selection
-            hub.speaker.beep()
-            wait(300)
-            hub.display.number(options[index])
-            # Re-enable stop button before returning
-            hub.system.set_stop_button(Button.CENTER)
-            return options[index]
-
-        wait(50)
-
+hub.system.set_stop_button(RESET_BUTTON)
 run_task(main_calibrate())
 back_arm.run_target(300,-160)
-front_arm.run_target(300,405)
+front_arm.run_target(300,337)
 dB.stop()
 hub.speaker.beep()
-active = 1
+#active = 1
 options = [ 1, 2, 3, 4, 5, 6, 7, 8 ] # different code functions
-#run2()
+active = options[0]
+
+
+RUNS = {
+        1: (mission_3, Color.RED, Side.BOTTOM),
+        2: (mission_5, Color.RED, Side.BOTTOM),
+        3: (mission_1, Color.RED, Side.BOTTOM),
+        4: (mission_2, Color.RED, Side.BOTTOM),
+        5: (run3, Color.RED, Side.BOTTOM),
+        6: (mission_13, Color.BLUE, Side.TOP),
+        7: (run6, Color.BLUE, Side.TOP),
+        8: (run7, Color.ORANGE, Side.TOP),
+        9: (run3_no_vine, Color.MAGENTA, Side.BOTTOM), # rerun of 5 without the vine
+        }
+
+OPTIONS = sorted(RUNS)
+LAST_MATCH_RUN = 6   # match total prints after this run (8 = emergency only)
+
+def reset_defaults():
+    """Put the drive base back to normal settings before each run."""
+    dB.stop()
+    dB.settings(straight_speed=300,straight_acceleration=550,turn_acceleration=70,turn_rate=350)
+    dB.use_gyro(False)
+
+def show_run(n):
+    fn, color, side = RUNS[n]
+    hub.light.on(color)
+    hub.display.orientation(side)
+    hub.display.number(n)
+    return
+
+def next_run(n):
+    if n == 9:
+        return 6  # after the run3 rerun, carry on with run 6
+    if n == LAST_MATCH_RUN:
+        return OPTIONS[0]  # match over: back to run 1
+    i = OPTIONS.index(n)
+    return OPTIONS[ (i+1) % len(OPTIONS)]
+
+def stop_motors():
+    """Stop everything that moves. Does NOT reset motor angles, so the
+    calibration from main_calibrate() is still good afterwards."""
+    dB.stop()
+    front_arm.stop()
+    back_arm.stop()
+
+#### Match timer ####
+# Starts when the first mission starts. Prints each run's time, the time
+# between runs (in home, changing attachments), and a total after LAST_MATCH_RUN.
+match_timer = None   # StopWatch, created when the first mission starts
+last_run_end = 0     # match time (ms) when the previous run finished
+run_log = []         # (run number, time before it, run time, stopped?)
+
+def secs(ms):
+    """Format milliseconds as minutes:seconds, e.g. 1:05.3"""
+    tenths = int(ms + 50) // 100       # round to the nearest 0.1 s
+    minutes = tenths // 600
+    seconds = (tenths % 600) // 10
+    return "{}:{:02d}.{}".format(minutes, seconds, tenths % 10)
+
+def start_run_timer(n):
+    """Call right as mission n starts. Returns the match time it started at."""
+    global match_timer
+    if match_timer is None:
+        match_timer = StopWatch()
+        print("=== match timer started ===")
+        gap = 0
+    else:
+        gap = match_timer.time() - last_run_end
+        print("time between runs:", secs(gap))
+    print("run", n, "started at", secs(match_timer.time()))
+    run_log.append([n, gap, 0, False])
+    return match_timer.time()
+
+def end_run_timer(n, start, stopped):
+    """Call right as mission n ends."""
+    global last_run_end
+    last_run_end = match_timer.time()
+    run_time = last_run_end - start
+    run_log[-1][2] = run_time
+    run_log[-1][3] = stopped
+    print("run", n, "time:", secs(run_time), "(STOPPED)" if stopped else "")
+    print("match time so far:", secs(last_run_end))
+
+def print_match_summary():
+    """Print every run and the total, then reset for the next match."""
+    global match_timer, last_run_end
+    total = match_timer.time()
+    print("========== MATCH SUMMARY ==========")
+    for n, gap, run_time, stopped in run_log:
+        print("run", n, " between:", secs(gap), " run:", secs(run_time),
+              "(STOPPED)" if stopped else "")
+    print("total run time:    ", secs(sum(r[2] for r in run_log)))
+    print("total between runs:", secs(sum(r[1] for r in run_log)))
+    print("TOTAL MATCH TIME:  ", secs(total))
+    print("===================================")
+    match_timer = None
+    last_run_end = 0
+    run_log.clear()
+
+def run_mission(n):
+    """Run one mission. Pressing CENTER stops it and returns to the menu."""
+    wait_for_release()  # let go of the CENTER press that started the run
+    hub.light.on(Color.GREEN)
+    start = start_run_timer(n)
+    stopped = False
+    # While the mission runs, CENTER is the Pybricks stop button. Pressing it
+    # raises SystemExit inside the mission, even in the middle of a
+    # dB.straight() or run_target(), and we catch it below.
+    hub.system.set_stop_button(MISSION_STOP_BUTTON)
+    try:
+        RUNS[n][0]()
+    except (SystemExit, Abort):
+        hub.system.set_stop_button(None)  # stop a second press from ending the program
+        stop_motors()
+        stopped = True
+        print("mission", n, "stopped")
+        hub.speaker.beep(200, 300)  # low beep = stopped
+    hub.system.set_stop_button(None)
+    dB.stop()  # arms keep holding / finishing their last target (e.g. front arm to 340 for run7)
+    end_run_timer(n, start, stopped)
+    if n == LAST_MATCH_RUN:  # end of the match
+        print_match_summary()
+    wait_for_release()
+    hub.system.set_stop_button(RESET_BUTTON)  # back to menu mode
+
+def select_number(active):
+    index = OPTIONS.index(active) if active in OPTIONS else 0
+    show_run(OPTIONS[index])
+    hub.speaker.beep()
+    while True:
+        pressed = hub.buttons.pressed()
+        if Button.LEFT in pressed:
+            index = (index - 1) % len(OPTIONS)
+            show_run(OPTIONS[index])
+            hub.speaker.beep()
+            wait(300)
+        elif Button.RIGHT in pressed:
+            index = (index + 1) % len(OPTIONS)
+            show_run(OPTIONS[index])
+            hub.speaker.beep()
+            wait(300)
+        elif Button.CENTER in pressed:
+            hub.speaker.beep()
+            #hub.system.set_stop_button(Button.CENTER)
+            return OPTIONS[index]
+        wait(50)
+
+
+           
+
 while True:
-  front_arm.stop()
-  back_arm.stop()
-  wait(100)
-  hub.imu.reset_heading(0)
-  active = select_number(active, options)
+  #front_arm.stop()
+  #back_arm.stop()
+
+  #wait(100)
+  #hub.imu.reset_heading(0)
+  active = select_number(active)
   print (active)
-#runs the functions based on the number ran from 
-  if active == 1:
-      # M03 Flip the Rock
-      hub.light.on(Color.GREEN * 5000)
-      mission_3()
-      dB.stop()
-
-  elif active == 2:
-      # M05 Reaching Roots
-      hub.light.on(Color.GREEN * 5000)
-      mission_5()
-      dB.stop()
-
-  elif active == 3:
-      # M01 Drone Survey
-      hub.light.on(Color.GREEN * 5000)
-      mission_1()
-      dB.stop()
-
-  elif active == 4:
-      # M02 Exploding Seeds
-      hub.light.on(Color.GREEN * 5000)
-      mission_2()
-      dB.stop()
-
-  elif active == 5:
-      # M08 Tangled, Biostation, M06 Leafcutter Frenzy, M11 Window to the Past
-      hub.light.on(Color.GREEN * 5000)
-      # Eli and Markos
-      run3()
-      # Addlynn
-      #mission_11()
-      dB.stop()
-
-  elif active == 6:
-      # M13 Keystone Species + M12 Forest Elder (cane)
-      # Harvey and Calvin
-      hub.light.on(Color.GREEN * 5000)
-      mission_13()
-      dB.stop()
-
-  elif active == 7:
-      # M07 Humongous Fungus
-      hub.light.on(Color.GREEN * 5000)
-      run6()
-      dB.stop()
-
-  elif active == 8:
-      # Send the robot across the field
-      hub.light.on(Color.GREEN * 5000)
-      run7()
-      dB.stop()
+  reset_defaults()
+  run_mission(active)
+  reset_defaults()
+  active = next_run(active)
 
 
-  active += 1
-
-
-  if active == 7:
-      hub.light.on(Color.ORANGE * 5000)
-      hub.display.orientation(Side.TOP)
-      dB.stop()
-  if active == 6:
-      hub.light.on(Color.BLUE * 5000)
-      hub.display.orientation(Side.TOP)
-      dB.stop()
-  if active == 5:
-      hub.light.on(Color.RED * 5000)
-      hub.display.orientation(Side.BOTTOM)
-      dB.stop()
-  if active == 4:
-      hub.light.on(Color.RED * 5000)
-      hub.display.orientation(Side.BOTTOM)
-      dB.stop()
-  if active == 3:
-      hub.light.on(Color.RED * 5000)
-      hub.display.orientation(Side.BOTTOM)
-      dB.stop()
-  if active == 2:
-      hub.light.on(Color.RED * 5000)
-      hub.display.orientation(Side.BOTTOM)
-      dB.stop()
-  if active == 1:
-      hub.light.on(Color.RED * 5000)
-      hub.display.orientation(Side.BOTTOM)
-      dB.stop()
-  dB.settings(straight_speed=300,straight_acceleration=550,turn_acceleration=70,turn_rate=350)
-  #dB.settings(200,550,50,150) #maxspeed, stspeed, accel, turn rate  
-  dB.use_gyro(False)
-  #test if Nadya can commit to github
-  #banana.  Eli
-  #Rosa's test push
+##runs the functions based on the number ran from 
+#if active == 1:
+#      # M03 Flip the Rock
+#      hub.light.on(Color.GREEN * 5000)
+#      mission_3()
+#      dB.stop()
+#
+#  elif active == 2:
+#      # M05 Reaching Roots
+#      hub.light.on(Color.GREEN * 5000)
+#      mission_5()
+#      dB.stop()
+#
+#  elif active == 3:
+#      # M01 Drone Survey
+#      hub.light.on(Color.GREEN * 5000)
+#      mission_1()
+#      dB.stop()
+#
+#  elif active == 4:
+#      # M02 Exploding Seeds
+#      hub.light.on(Color.GREEN * 5000)
+#      mission_2()
+#      dB.stop()
+#
+#  elif active == 5:
+#      # M08 Tangled, Biostation, M06 Leafcutter Frenzy, M11 Window to the Past
+#      hub.light.on(Color.GREEN * 5000)
+#      # Eli and Markos
+#      run3()
+#      # Addlynn
+#      #mission_11()
+#      dB.stop()
+#
+#  elif active == 6:
+#      # M13 Keystone Species + M12 Forest Elder (cane)
+#      # Harvey and Calvin
+#      hub.light.on(Color.GREEN * 5000)
+#      mission_13()
+#      dB.stop()
+#
+#  elif active == 7:
+#      # M07 Humongous Fungus
+#      hub.light.on(Color.GREEN * 5000)
+#      run6()
+#      dB.stop()
+#
+#  elif active == 8:
+#      # Send the robot across the field
+#      hub.light.on(Color.GREEN * 5000)
+#      run7()
+#      dB.stop()
+#
+#
+#  active += 1
+#
+#
+#  if active == 7:
+#      hub.light.on(Color.ORANGE * 5000)
+#      hub.display.orientation(Side.TOP)
+#      dB.stop()
+#  if active == 6:
+#      hub.light.on(Color.BLUE * 5000)
+#      hub.display.orientation(Side.TOP)
+#      dB.stop()
+#  if active == 5:
+#      hub.light.on(Color.RED * 5000)
+#      hub.display.orientation(Side.BOTTOM)
+#      dB.stop()
+#  if active == 4:
+#      hub.light.on(Color.RED * 5000)
+#      hub.display.orientation(Side.BOTTOM)
+#      dB.stop()
+#  if active == 3:
+#      hub.light.on(Color.RED * 5000)
+#      hub.display.orientation(Side.BOTTOM)
+#      dB.stop()
+#  if active == 2:
+#      hub.light.on(Color.RED * 5000)
+#      hub.display.orientation(Side.BOTTOM)
+#      dB.stop()
+#  if active == 1:
+#      hub.light.on(Color.RED * 5000)
+#      hub.display.orientation(Side.BOTTOM)
+#      dB.stop()
+#  #dB.settings(200,550,50,150) #maxspeed, stspeed, accel, turn rate  
+#  #test if Nadya can commit to github
+#  #banana.  Eli
+#  #Rosa's test push
